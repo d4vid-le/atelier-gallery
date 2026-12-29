@@ -4,6 +4,8 @@
 
 Atelier Gallery is an independent, growing collection of AI architectures rebuilt as three-dimensional objects you can turn over, open and read. Each exhibit pairs a real-time 3D sculpture with a guided tour, technical notes, parameter maps and primary sources.
 
+**Live:** https://d4vid-le.github.io/atelier-gallery/
+
 On view:
 
 - **Plate 01 — Qwen 4 35B-A3B** · *The Hybrid Column* · Alibaba Qwen, 4 December 2026
@@ -33,6 +35,18 @@ npx tsc --noEmit
 ```
 
 The site builds as a fully static export and can be hosted on any static file host.
+
+### GitHub Pages
+
+Pushes to `main` deploy automatically through [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) to GitHub Pages (Pages source: GitHub Actions; live at <https://d4vid-le.github.io/atelier-gallery/>).
+
+Because a project site lives under `/<repo>/`, the workflow sets `NEXT_PUBLIC_BASE_PATH=/atelier-gallery` while building. `next.config.ts` passes that to Next's `basePath`, and `src/lib/basePath.ts` (`withBasePath`) prefixes the few raw public-file references that Next does not rewrite itself — poster images and the `/LICENSE.txt` link. To reproduce the Pages build locally:
+
+```bash
+NEXT_PUBLIC_BASE_PATH=/atelier-gallery npm run build
+```
+
+Leave the variable unset for local development and root-domain hosting.
 
 ## The exhibit experience
 
@@ -66,6 +80,8 @@ src/
     ExhibitStage.tsx                 full-bleed 3D hero + HUD + tour panel (scene switch)
     ExhibitNotes.tsx                 reading room, formula, charts, specs, sources
     SiteHeader.tsx / SiteFooter.tsx  shell for the index
+  lib/
+    basePath.ts                      NEXT_PUBLIC_BASE_PATH + withBasePath() for raw public files
   content/
     gallery.ts                       live exhibits + forthcoming shelf
     exhibits/qwen4.ts                Qwen 4 content

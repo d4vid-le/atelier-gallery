@@ -260,7 +260,14 @@ Slug `glm-5.4`, accent `#a79bff` (violet), soft `#7fe3dc` (cyan), formula accent
 
 - **Licence:** replaced MIT + NO CLAUDE (MITNC-1.0) with the standard **MIT License** (`LICENSE` and `public/LICENSE.txt` identical, copyright “Atelier Gallery contributors”); footer now reads “Site license · MIT ↗” linking to `/LICENSE.txt`; README licence section rewritten. Per-exhibit model licences unchanged.
 - **Easel cleared:** `forthcoming` in `src/content/gallery.ts` is now `[]` (Vision Encoders removed from the home page at the user's request). The “On the easel” section hides itself when the shelf is empty, the header nav link is filtered out on the home page and replaced by “Method” on the 404 page, the collection aside reads “06 on view” without the “00 in preparation” suffix, the method section renumbers to eyebrow “II”, and the reading-room outro omits the “Next on the easel” link (`nextUp` guard in `ExhibitNotes`) so there is no dead `/#easel` anchor.
-- **Publish:** committed the full gallery to the repo's `main` branch and pushed to a new public GitHub repo `d4vid-le/atelier-gallery` (created from this folder, `origin` remote). GitHub Pages hosting is not enabled.
+- **Publish:** committed the full gallery to the repo's `main` branch and pushed to a new public GitHub repo `d4vid-le/atelier-gallery` (created from this folder, `origin` remote).
+
+### Hosting on GitHub Pages
+
+- Pages is enabled with **Source: GitHub Actions** (`build_type: workflow`) on `d4vid-le/atelier-gallery`; the live site is <https://d4vid-le.github.io/atelier-gallery/>.
+- `.github/workflows/deploy.yml` runs on pushes to `main` and `workflow_dispatch`: checkout → Node 24 → `npm ci` → `npm run build` with `NEXT_PUBLIC_BASE_PATH=/atelier-gallery` → `touch out/.nojekyll` → `configure-pages@v6` → `upload-pages-artifact@v5` (`path: out`) → `deploy-pages@v5`. Permissions: `contents: read`, `pages: write`, `id-token: write`; concurrency group `pages`.
+- **Base path:** `next.config.ts` reads `NEXT_PUBLIC_BASE_PATH` and sets `basePath` (empty by default so local dev and root hosting stay at `/`). Next rewrites `next/link`, `_next/*` assets, `next/font` files and the `icon.svg` metadata link automatically; raw public-file URLs do not get rewritten, so posters (`page.tsx` home cards, `ExhibitStage.tsx` stage poster) and the footer `/LICENSE.txt` link go through `withBasePath()` from `src/lib/basePath.ts`. If you add another raw `/public` reference, wrap it too.
+- `public/.nojekyll` (and a `touch out/.nojekyll` step in the workflow) keeps Pages from ignoring the `_next` directory. `out/404.html` serves as the Pages 404 page for unknown routes.
 
 ## LeWM — Plate 05, *The Latent Orrery* (built)
 

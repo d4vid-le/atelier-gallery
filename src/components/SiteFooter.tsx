@@ -1,3 +1,5 @@
+import { withBasePath } from "@/lib/basePath";
+
 export function SiteFooter() {
   return (
     <footer className="site-footer">
@@ -19,7 +21,7 @@ export function SiteFooter() {
           <span>Sources cited on every plate</span>
           <a
             className="site-footer__license"
-            href="/LICENSE.txt"
+            href={withBasePath("/LICENSE.txt")}
             target="_blank"
             rel="noopener noreferrer"
           >

@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { exhibits, forthcoming } from "@/content/gallery";
+import { withBasePath } from "@/lib/basePath";
 import "@/styles/gallery.css";
 
 const baseHeaderLinks = [
@@ -149,7 +150,7 @@ export default function HomePage() {
                     prefetch={false}
                   >
                     <img
-                      src={exhibit.poster}
+                      src={withBasePath(exhibit.poster ?? "/posters/qwen4-column.jpg")}
                       alt={`${exhibit.sculpture} — a three-dimensional sculptural diagram of ${exhibit.name}${exhibit.suffix ? ` ${exhibit.suffix}` : ""}.`}
                       className="plate-card__image"
                       width={1440}

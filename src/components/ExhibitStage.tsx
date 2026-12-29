@@ -20,6 +20,7 @@ import type {
   SceneId,
 } from "@/content/types";
 import { DEFAULT_PROBE_STATE } from "@/content/types";
+import { withBasePath } from "@/lib/basePath";
 import type { ChapterId as QwenChapterId } from "@/scenes/qwen4/layout";
 import type { ChapterId as DeepSeekChapterId } from "@/scenes/deepseek41/layout";
 import {
@@ -358,7 +359,7 @@ export function ExhibitStage({
           role="img"
           aria-label={`Interactive 3D model of ${exhibitName}. Use the tour controls to move between stops and read the description below.`}
         >
-          <img className="stage-poster" src={poster} alt="" aria-hidden="true" />
+          <img className="stage-poster" src={withBasePath(poster)} alt="" aria-hidden="true" />
           <div className="hero-stage__vignette" aria-hidden="true" />
           <div className="hero-stage__host">
             <StageBoundary fallback={fallback}>
