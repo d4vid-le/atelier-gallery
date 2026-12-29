@@ -17,7 +17,7 @@ On view:
 
 Nothing is on the easel right now; the next plate will be announced here.
 
-> The landing page (`/`) is a temporary catalogue index. The long-term home of the gallery is a walkable gallery environment the user will build separately (Blender → Unreal browser scene); these exhibit pages are designed to be its destinations. See [`HANDOVER.md`](HANDOVER.md) for the full project state and architecture notes.
+> The landing page (`/`) is a temporary catalogue index. The long-term home of the gallery is a walkable gallery environment the user will build separately (Blender → Unreal browser scene); these exhibit pages are designed to be its destinations. See [`HANDOVER.md`](HANDOVER.md) and [`UNREAL_HANDOVER.md`](UNREAL_HANDOVER.md) for the full project state and the Unreal-home switch. The switch is automatic: dropping the web export at `public/gallery/index.html` makes `/` render the Unreal gallery, while the catalogue remains available at `/catalogue/`.
 
 ## Run it
 
