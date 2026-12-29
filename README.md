@@ -1,36 +1,154 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Atelier Gallery
 
-## Getting Started
+**Machine architectures, made visible.**
 
-First, run the development server:
+Atelier Gallery is an independent, growing collection of AI architectures rebuilt as three-dimensional objects you can turn over, open and read. Each exhibit pairs a real-time 3D sculpture with a guided tour, technical notes, parameter maps and primary sources.
+
+On view:
+
+- **Plate 01 — Qwen 4 35B-A3B** · *The Hybrid Column* · Alibaba Qwen, 4 December 2026
+- **Plate 02 — DeepSeek V4.1 Flash 1214** · *The Causal Bridge* · DeepSeek, 14 December 2026
+- **Plate 03 — GLM-5.4** · *The Returning Spine* · Z.ai (Zhipu AI), 23 November 2026
+- **Plate 04 — JEPA (I-JEPA → LeJEPA)** · *The Twin Branch* · Assran et al. · Balestriero & LeCun, 2023–2025
+- **Plate 05 — LeWM (LeWorldModel)** · *The Latent Orrery* · Maes, Le Lidec et al., 13 March 2026
+- **Plate 06 — Muse Glimmer 1.5** · *The Sliding Spire* · Meta Superintelligence Labs, 18 December 2026
+
+Nothing is on the easel right now; the next plate will be announced here.
+
+> The landing page (`/`) is a temporary catalogue index. The long-term home of the gallery is a walkable gallery environment the user will build separately (Blender → Unreal browser scene); these exhibit pages are designed to be its destinations. See [`HANDOVER.md`](HANDOVER.md) for the full project state and architecture notes.
+
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build   # static export to ./out
+npm run lint
+npx tsc --noEmit
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The site builds as a fully static export and can be hosted on any static file host.
 
-## Learn More
+## The exhibit experience
 
-To learn more about Next.js, take a look at the following resources:
+- **Full-bleed artwork first.** The 3D model fills the viewport edge to edge before any title or body copy.
+- **A tour in eight stops.** Each exhibit has its own sculpture and sequence: Qwen 4 climbs ten turns of Gated DeltaNet, sparse attention and experts around an n-gram library; DeepSeek V4.1 splits into a causal encoder tower and a decoder tower joined by a projected KV bridge; GLM-5.4 threads a 78-layer spine whose middle 28 layers carry two braided strands joined by a return arc and two iris β valves; **JEPA** is a tall Y — two views feed a live cyan context encoder and its slate EMA ghost, the violet predictor bridges them, and prediction and target meet at a diamond inside a Gaussian lens whose rose slices are SIGReg; **LeWM** is a horizontal orrery — filmstrip → encoder spring → Gaussian globe → violet predictor gimbal → a fan of imagined futures, with the slate EMA ghost (kept as the classical JEPA branch) feeding the loss-joint diamond from the other side; **Muse Glimmer 1.5** is a 13-floor spire of 52 rings in a 3:1 rhythm — three cyan sliding-window coils, one pale full-attention lighthouse ring — fed by a 50-ring perception-encoder barrel, ringed by a radial KV dial whose 13 global spokes grow with context while 39 local spokes stay capped under a rose ring, with a pink DFlash-2 dart fan at the crown and a BF16-to-4-bit ingot dock at its foot.
+- **Direct manipulation.** Orbit, zoom, click parts of the sculpture, or use the overlay HUD and the buttons below the artwork. Clicking a part jumps to the tour stop that explains it.
+- **Scrubbable probes.** Eight probe kinds render inside the tour strip without re-rendering the canvas: GLM-5.4's token pulse across 106 executed layer calls and its KV context sweep; LeWM's SIGReg weight λ (cloud collapses when λ → 0) and CEM-iteration fan; JEPA's projection-slice sweep and λ balance dial (prediction vs. isotropy); Muse Glimmer's memory sweep (4K → 1M tokens: 13 global KV spokes grow from 13 KiB/token to 13.0 GiB, 39 local windows stay at 78 MiB) and draft-block slider (1–16 pink speculative darts, verified in parallel).
+- **The collapse tug.** LeWM and JEPA loop a collapse demonstration in which the latent cloud shrinks and the target diamond drifts toward the predictor — then the slate EMA ghost flares and yanks it back. Drag λ to zero and the diamond stays collapsed.
+- **One shared mechanism palette.** Colour means the same thing on every plate: violet = recurrence / predictors, cyan = attention, vision and encoders, amber = routed experts, bone = residual streams, embeddings and latent state, emerald = lookup memory, rose = indexers / selection and statistical judges (SIGReg), pink = speculative drafters and imagined futures, slate = cached or reused state — including the EMA ghost target encoder of classic JEPA. Position means execution vs. storage; sculptural scale encodes stored-parameter share, not compute.
+- **Truth vs. Metaphor.** Every reading room ends its notes with a two-column statement of what is literal in the scene and what is sculptural licence.
+- **Text beneath the artwork.** The guided explanation sits directly under the canvas, followed by the exhibit title, quick facts, a one-line formula, a parameter chart, specification, notes and sources.
+- **Reduced motion respected.** With `prefers-reduced-motion`, camera changes snap instantly and idle rotation is disabled.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Stack
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Next.js (App Router, static export) + React + TypeScript
+- Three.js via React Three Fiber and Drei
+- **Vanilla CSS** with design tokens (`src/styles/tokens.css`), no Tailwind
+- Fonts self-hosted through `next/font` (Instrument Serif, Geist, Geist Mono)
+- Playwright used ad hoc during development for visual checks (not a project dependency)
 
-## Deploy on Vercel
+## Structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```text
+src/
+  app/
+    page.tsx                         placeholder catalogue index (all live plates)
+    architectures/[slug]/page.tsx    exhibit route (static params)
+    not-found.tsx
+  components/
+    ExhibitStage.tsx                 full-bleed 3D hero + HUD + tour panel (scene switch)
+    ExhibitNotes.tsx                 reading room, formula, charts, specs, sources
+    SiteHeader.tsx / SiteFooter.tsx  shell for the index
+  content/
+    gallery.ts                       live exhibits + forthcoming shelf
+    exhibits/qwen4.ts                Qwen 4 content
+    exhibits/deepseek41.ts           DeepSeek V4.1 Flash 1214 content
+    exhibits/glm54.ts                GLM-5.4 content
+    exhibits/lewm.ts                 LeWM content
+    exhibits/jepa.ts                 JEPA / LeJEPA content
+    exhibits/muse.ts                 Muse Glimmer 1.5 content
+    exhibits/index.ts                slug → content registry
+    types.ts                         typed content model (chapters, probes, truth blocks)
+  scenes/
+    qwen4/                           Plate 01: The Hybrid Column
+    deepseek41/                      Plate 02: The Causal Bridge
+      DeepSeekCanvas.tsx             Canvas, lighting, environment, callouts
+      layout.ts                      layers, modes, emphasis, cameras, callouts
+      Stations.tsx                   40 CSA2 / SWA layer lenses + 384-expert crowns
+      Helices.tsx                    4 braided mHC streams per tower + Sinkhorn clasps
+      Bridge.tsx                     KV bridge ribbons + projection aperture
+      Engram.tsx                     two Engram triptych wings + lookup beams
+      Periphery.tsx                  DeepSeek-ViT prism / patch mosaic + DSpark cluster
+      Base.tsx                       stepped plinth, tick ring, KV buses, candidate pool halo
+      CameraRig.tsx                  camera flights + OrbitControls
+    glm54/                           Plate 03: The Returning Spine
+      Glm54Canvas.tsx                Canvas, lighting, environment, callouts
+      layout.ts                      78-layer table, sections, token/context probes, loop demo cycle
+      Base.tsx                       dais, 78 rim ticks, indexer bus network, halos
+      Stations.tsx                   78 layer rings, 21 rose indexer eyes, 75 expert crowns
+      Loop.tsx                       return arc, braided pass-1/pass-2 strands, iris β valves, spine + bead
+      Memory.tsx                     main KV rail, cache crystal, cache feed, fixed 128-token window
+      Sidecars.tsx                   24-layer vision tower + mosaic, MTP crown pod
+      CameraRig.tsx                  camera flights + OrbitControls
+    lewm/                            Plate 05: The Latent Orrery (LeWM)
+      LeWmCanvas.tsx                 Canvas, lighting, environment, callouts
+      layout.ts                      phases, probe helpers (sigreg λ, CEM), collapse tug cycle
+      Base.tsx                       observatory dais, rim ticks, four arena pucks
+      Encoder.tsx                    filmstrip views, 12-ring encoder mast, projection beam
+      Globe.tsx                      Gaussian cloud, armillary SIGReg slices, histogram gauge
+      Predictor.tsx                  six-layer predictor gimbal, action bus, latent bead
+      Planning.tsx                   CEM candidate fan, chosen beam, orbs, loss-joint diamond
+      TargetBranch.tsx               slate EMA ghost target encoder, stop-grad gate, target beam
+      Probes.tsx                     three physical-probe needles
+    jepa/                            Plate 04: The Twin Branch (JEPA)
+      JepaCanvas.tsx                 Canvas, lighting, environment, callouts
+      layout.ts                      Y geometry, collapse tug, slice & λ probes
+      Base.tsx                       dais, 64 rim ticks (active slice marker), well glow
+      InputFrames.tsx                context view + echoed target view on stands
+      ContextSpring.tsx              live cyan context encoder on its own pole
+      GhostSpring.tsx                slate EMA ghost spring, blurred echoes, stop-grad gate, target beam
+      PredictorArms.tsx              violet predictor gimbal, prediction beam, joint diamond
+      Orb.tsx                        Gaussian lens: cloud, gimbal, rose slices, active histogram
+      CameraRig.tsx                  camera flights + OrbitControls
+    muse/                            Plate 06: The Sliding Spire (Muse Glimmer 1.5)
+      MuseCanvas.tsx                 Canvas, lighting, environment, callouts
+      layout.ts                      52-layer table, KV/context math, probe helpers, cameras
+      Base.tsx                       observatory dais, rim ticks, well glow
+      Encoder.tsx                    50-ring ViT-G/14 barrel, two-frame mosaic tile, projector beam
+      Spire.tsx                      52 rings (39 local + 13 global), token beads, rose window cage
+      MemoryDial.tsx                 39 clamped local KV bars + 13 growing global spokes
+      Drafter.tsx                    pink DFlash-2 pod, 16-dart block fan, verification sweep
+      QuantDock.tsx                  BF16 slab stack → 4-bit crystal
+      CameraRig.tsx                  camera flights + OrbitControls
+  styles/
+    tokens.css, base.css, gallery.css, stage.css, exhibit.css
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Adding another exhibit
+
+1. Add the live exhibit manifest to `src/content/gallery.ts` (slug, plate, name, suffix, sculpture, family, tags, facts, stats, accent colours, poster, scene id, tourStops, stageNote). Move its row off the forthcoming shelf.
+2. Add its content in `src/content/exhibits/<id>.ts` (chapters, lead, formula, ideas, chart, specs, sources, disclaimer, **truth**) and register it in `src/content/exhibits/index.ts`. A chapter may carry `probe: "token" | "context"` if the scene reads a scrubber through `probeRef`.
+3. Add the scene id to `SceneId` in `src/content/types.ts`.
+4. Build a bespoke scene under `src/scenes/<id>/` exporting a client-only Canvas component with props `chapterId`, `resetSignal`, `reducedMotion`, `onSelectChapter` (and optional `probeRef`). Keep the shared mechanism palette; add a matching legend in the chapter copy and a Truth vs. Metaphor pair.
+5. Import it dynamically in `src/components/ExhibitStage.tsx` and add it to the scene switch. Use `prefetch={false}` on heavy exhibit links from the index so Three.js is not prefetched onto the landing page.
+6. Capture a 4:5 poster still from the actual scene (hide overlays; 1000×1250; JPEG) into `public/posters/`.
+7. Run `npx tsc --noEmit`, `npm run lint`, `npm run build`.
+
+Chart supports two shapes: `kind: "share"` (stacked whole, e.g. Qwen 4's parameter shares) and `kind: "bars"` (magnitude against a base, e.g. DeepSeek's stored vs active parameters or GLM-5.4's stored / active / compute accounting).
+
+## Accuracy
+
+Every claim in an exhibit is tied to primary sources linked in its reading room. The sculptures are diagrammatic: they encode topology, hierarchy and relative emphasis, not literal proportions or physical shape. Each reading room states its accounting conventions explicitly and separates what is literal from what is sculptural. Independent exhibits state that they are unofficial and attribute the model to its maker (Qwen 4 © Alibaba Qwen, Apache 2.0; DeepSeek V4.1 Flash © DeepSeek-AI, MIT; GLM-5.4 © Z.ai / Zhipu AI, GLM-5.4 License; LeWM code MIT, paper CC BY 4.0; JEPA papers under their respective arXiv licenses — LeJEPA CC BY-SA 4.0; Muse Glimmer 1.5 © Meta Superintelligence Labs, Apache 2.0).
+
+## License
+
+**MIT License** — see [`LICENSE`](LICENSE).
+
+Copyright © 2026 Atelier Gallery contributors. Permission is granted under the standard MIT License (SPDX: `MIT`): use, copy, modify, merge, publish, distribute, sublicense and sell, provided the copyright and permission notice are included in all copies or substantial portions of the Software. The same text is served at `/LICENSE.txt`. Model weights, papers and other third-party material referenced by individual exhibits remain under their own licences (see Accuracy above).

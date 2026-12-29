@@ -1,0 +1,123 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import type { CSSProperties } from "react";
+import { ExhibitNotes } from "@/components/ExhibitNotes";
+import { ExhibitStage } from "@/components/ExhibitStage";
+import { SiteFooter } from "@/components/SiteFooter";
+import { exhibitContent } from "@/content/exhibits";
+import { exhibits, getExhibit } from "@/content/gallery";
+import "@/styles/exhibit.css";
+
+type ExhibitPageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return exhibits.map((exhibit) => ({ slug: exhibit.slug }));
+}
+
+export async function generateMetadata({ params }: ExhibitPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const exhibit = getExhibit(slug);
+
+  if (!exhibit) {
+    return { title: "Exhibit not found" };
+  }
+
+  return {
+    title: `${exhibit.name}${exhibit.suffix ? ` ${exhibit.suffix}` : ""} — ${exhibit.familyShort}`,
+    description: exhibit.dek,
+  };
+}
+
+export default async function ExhibitPage({ params }: ExhibitPageProps) {
+  const { slug } = await params;
+  const content = exhibitContent[slug];
+  const exhibit = getExhibit(slug);
+
+  if (!content || !exhibit) {
+    notFound();
+  }
+
+  const fullName = `${exhibit.name} ${exhibit.suffix ?? ""}`.trim();
+
+  return (
+    <div
+      className="exhibit-page"
+      data-scene={exhibit.scene}
+      style={
+        {
+          "--accent": exhibit.accent,
+          "--accent-soft": exhibit.accentSoft,
+          "--formula-a": exhibit.formulaA,
+          "--formula-b": exhibit.formulaB,
+        } as CSSProperties
+      }
+    >
+      <main id="main">
+        <article>
+          <ExhibitStage
+            chapters={content.chapters}
+            poster={exhibit.poster ?? "/posters/qwen4-column.jpg"}
+            exhibitName={fullName}
+            plate={exhibit.plate}
+            scene={exhibit.scene}
+            stageNote={exhibit.stageNote}
+          />
+
+          <header id="exhibit-info" className="exhibit-head container">
+            <div className="exhibit-head__top">
+              <span className="exhibit-head__meta exhibit-head__meta--left">
+                The exhibit
+              </span>
+              <span className="exhibit-head__meta">
+                {exhibit.maker} · {exhibit.family}
+              </span>
+            </div>
+
+            <div className="exhibit-head__main">
+              <div className="exhibit-head__title-wrap">
+                <p className="eyebrow exhibit-head__eyebrow">
+                  <span className="eyebrow__index">Plate {exhibit.plate}</span>
+                  <span className="eyebrow__rule" aria-hidden="true" />
+                  {exhibit.sculpture}
+                </p>
+                <h1
+                  className="exhibit-head__title"
+                  aria-label={`${exhibit.name}${exhibit.suffix ? ` ${exhibit.suffix}` : ""}`}
+                >
+                  {exhibit.name}
+                  <span className="exhibit-head__suffix">{exhibit.suffix}</span>
+                </h1>
+              </div>
+
+              <div className="exhibit-head__aside">
+                <p className="exhibit-head__dek">{exhibit.dek}</p>
+                <ul className="exhibit-tags" aria-label="At a glance">
+                  {exhibit.tags.map((tag) => (
+                    <li key={tag}>{tag}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <dl className="exhibit-facts">
+              {exhibit.facts.map((fact) => (
+                <div className="exhibit-fact" key={fact.label}>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </header>
+
+          <ExhibitNotes content={content} />
+        </article>
+      </main>
+
+      <SiteFooter />
+    </div>
+  );
+}
