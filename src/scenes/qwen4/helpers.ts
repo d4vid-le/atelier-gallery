@@ -42,16 +42,27 @@ export function createRadialTexture(
   middle = "rgba(0,0,0,0)",
   outer = "rgba(0,0,0,0)",
 ): THREE.CanvasTexture {
+  const size = 512;
   const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 256;
+  canvas.width = size;
+  canvas.height = size;
   const ctx = canvas.getContext("2d")!;
-  const gradient = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  const center = size / 2;
+  const gradient = ctx.createRadialGradient(center, center, 0, center, center, center);
   gradient.addColorStop(0, inner);
   gradient.addColorStop(0.42, middle);
   gradient.addColorStop(1, outer);
   ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 256, 256);
+  ctx.fillRect(0, 0, size, size);
+
+  // Dither the alpha channel so the soft falloff does not band when stretched across a large quad.
+  const image = ctx.getImageData(0, 0, size, size);
+  const data = image.data;
+  for (let i = 3; i < data.length; i += 4) {
+    data[i] = Math.max(0, Math.min(255, data[i] + Math.random() * 1.3 - 0.65));
+  }
+  ctx.putImageData(image, 0, 0);
+
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import {
+  COLORS,
   RING_RADIUS,
   RAIL_RADIUS,
   layerAngle,
@@ -11,6 +12,7 @@ import {
   stationEmphasis,
   stationVector,
   type ChapterId,
+  type QwenHoverHandler,
 } from "./layout";
 import { smoothstep, useDampedNumber } from "./helpers";
 
@@ -18,6 +20,7 @@ type StationProps = {
   layer: number;
   chapterId: ChapterId;
   onSelect: (chapter: ChapterId) => void;
+  onHover?: QwenHoverHandler;
 };
 
 const GDN_BASE = new THREE.Color("#8574ff");
@@ -28,13 +31,13 @@ const GDN_SHELL_BASE = new THREE.Color("#2b2749");
 const GDN_SHELL_DIM = new THREE.Color("#13121e");
 const QSA_SHELL_BASE = new THREE.Color("#163435");
 const QSA_SHELL_DIM = new THREE.Color("#0e191a");
-const GDN_CORE = new THREE.Color("#ded6ff");
-const QSA_CORE = new THREE.Color("#d2fbf7");
+const GDN_CORE = new THREE.Color("#d4cbff");
+const QSA_CORE = new THREE.Color("#b6f0eb");
 const CORE_DIM = new THREE.Color("#2a2b36");
 const STRUT_BASE = new THREE.Color("#4f4b45");
 const STRUT_DIM = new THREE.Color("#1b1b20");
 
-export function Station({ layer, chapterId, onSelect }: StationProps) {
+export function Station({ layer, chapterId, onSelect, onHover }: StationProps) {
   const kind = layerKind(layer);
   const isGdn = kind === "gdn";
   const position = useMemo(() => stationVector(layer), [layer]);
@@ -101,7 +104,8 @@ export function Station({ layer, chapterId, onSelect }: StationProps) {
   }, []);
 
   const struts = useMemo(() => {
-    const center = stationVector(layer);
+    // Endpoints are in station-local space: the group already sits at `position`,
+    // so the two nearest rail corners share its height (local y = 0).
     const cos = Math.cos(layerAngle(layer));
     const sin = Math.sin(layerAngle(layer));
     const corners: [number, number][] =
@@ -117,9 +121,9 @@ export function Station({ layer, chapterId, onSelect }: StationProps) {
 
     const up = new THREE.Vector3(0, 1, 0);
     return corners.map(([cx, cz]) => {
-      const start = new THREE.Vector3(cx, center.y, cz);
-      const towardCenter = center.clone().sub(start).normalize();
-      const end = center.clone().addScaledVector(towardCenter, -0.34);
+      const start = new THREE.Vector3(cx - position.x, 0, cz - position.z);
+      const towardCenter = start.clone().negate().normalize();
+      const end = towardCenter.clone().multiplyScalar(-0.34);
       const segment = end.clone().sub(start);
       const length = segment.length();
       const mid = start.clone().addScaledVector(segment, 0.5);
@@ -138,7 +142,7 @@ export function Station({ layer, chapterId, onSelect }: StationProps) {
         length,
       };
     });
-  }, [layer]);
+  }, [layer, position]);
 
   useFrame((_, delta) => {
     const value = level.current;
@@ -152,13 +156,18 @@ export function Station({ layer, chapterId, onSelect }: StationProps) {
     materials.shell.emissiveIntensity = 0.04 + eased * 0.22;
 
     materials.ring.color.lerpColors(isGdn ? GDN_DIM : QSA_DIM, isGdn ? GDN_BASE : QSA_BASE, eased);
-    materials.ring.emissiveIntensity = 0.22 + eased * 1.15 + Math.pow(eased, 4) * 0.55;
+    materials.ring.emissiveIntensity = isGdn
+      ? 0.22 + eased * 0.88 + Math.pow(eased, 4) * 0.2
+      : 0.18 + eased * 0.6 + Math.pow(eased, 4) * 0.1;
 
     materials.accent.color.lerpColors(isGdn ? GDN_DIM : QSA_DIM, isGdn ? GDN_BASE : QSA_BASE, eased);
-    materials.accent.emissiveIntensity = 0.12 + eased * 0.78;
+    // The QSA blades carry fine geometry; keep their emissive lower so the iris stays legible.
+    materials.accent.emissiveIntensity = isGdn ? 0.12 + eased * 0.66 : 0.1 + eased * 0.42;
 
     materials.core.color.lerpColors(CORE_DIM, isGdn ? GDN_CORE : QSA_CORE, eased);
-    materials.glow.opacity = 0.004 + eased * 0.024 + Math.pow(eased, 4) * 0.05;
+    materials.glow.opacity = isGdn
+      ? 0.003 + eased * 0.016 + Math.pow(eased, 4) * 0.022
+      : 0.003 + eased * 0.009 + Math.pow(eased, 4) * 0.012;
 
     materials.strut.color.lerpColors(STRUT_DIM, STRUT_BASE, eased);
     materials.strut.emissiveIntensity = 0.03 + eased * 0.3;
@@ -191,10 +200,16 @@ export function Station({ layer, chapterId, onSelect }: StationProps) {
         event.stopPropagation();
         setHovered(true);
         document.body.style.cursor = "pointer";
+        onHover?.({
+          label: `${isGdn ? "Gated DeltaNet" : "Qwen Sparse Attention"} · layer ${layer + 1}`,
+          color: isGdn ? COLORS.gdn : COLORS.qsa,
+          position: [position.x, position.y + 0.34, position.z],
+        });
       }}
       onPointerOut={() => {
         setHovered(false);
         document.body.style.cursor = "";
+        onHover?.(null);
       }}
     >
       {struts.map((strut, index) => (

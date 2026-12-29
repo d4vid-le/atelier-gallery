@@ -4,16 +4,19 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import {
+  COLORS,
   COMPONENT_EMPHASIS,
   MTP_POS,
   TOP_HALO_Y,
   type ChapterId,
+  type QwenHoverHandler,
 } from "./layout";
 import { createRadialTexture, smoothstep, useDampedNumber } from "./helpers";
 
 type MtpGhostProps = {
   chapterId: ChapterId;
   onSelect: (chapter: ChapterId) => void;
+  onHover?: QwenHoverHandler;
 };
 
 const CUBES = [
@@ -22,7 +25,7 @@ const CUBES = [
   { position: [0.74, 0.79, -0.07] as [number, number, number], size: 0.08, phase: 2.6 },
 ];
 
-export function MtpGhost({ chapterId, onSelect }: MtpGhostProps) {
+export function MtpGhost({ chapterId, onSelect, onHover }: MtpGhostProps) {
   const emphasis = COMPONENT_EMPHASIS[chapterId].mtp;
   const level = useDampedNumber(emphasis, 4.2);
   const groupRef = useRef<THREE.Group>(null);
@@ -149,9 +152,15 @@ export function MtpGhost({ chapterId, onSelect }: MtpGhostProps) {
         onPointerOver={(event) => {
           event.stopPropagation();
           document.body.style.cursor = "pointer";
+          onHover?.({
+            label: "MTP drafter · optional",
+            color: COLORS.mtp,
+            position: [MTP_POS.x + 0.2, MTP_POS.y + 0.56, MTP_POS.z],
+          });
         }}
         onPointerOut={() => {
           document.body.style.cursor = "";
+          onHover?.(null);
         }}
       >
         <sprite position={[0.15, 0.16, 0]} scale={[2.4, 2.4, 1]} material={setup.glow} />

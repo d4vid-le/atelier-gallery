@@ -5,17 +5,20 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import {
   ACTIVE_EXPERT_OFFSETS,
+  COLORS,
   CROWN_RADIUS,
   EXPERTS,
   LAYER_COUNT,
   crownEmphasis,
   stationVector,
   type ChapterId,
+  type QwenHoverHandler,
 } from "./layout";
 
 type CrownsProps = {
   chapterId: ChapterId;
   onSelect: (chapter: ChapterId) => void;
+  onHover?: QwenHoverHandler;
 };
 
 const INACTIVE_DIM = new THREE.Color("#17110d");
@@ -25,7 +28,7 @@ const ACTIVE_BRIGHT = new THREE.Color("#ffc276");
 const SHARED_DIM = new THREE.Color("#3e2c1d");
 const SHARED_BRIGHT = new THREE.Color("#ffcc8a");
 
-export function Crowns({ chapterId, onSelect }: CrownsProps) {
+export function Crowns({ chapterId, onSelect, onHover }: CrownsProps) {
   const bladesRef = useRef<THREE.InstancedMesh>(null);
   const sharedRef = useRef<THREE.InstancedMesh>(null);
   const [hoveredLayer, setHoveredLayer] = useState<number | null>(null);
@@ -139,6 +142,15 @@ export function Crowns({ chapterId, onSelect }: CrownsProps) {
     return Math.floor(instanceId / EXPERTS);
   };
 
+  const hoverLabel = (layer: number) => {
+    const center = stationVector(layer);
+    onHover?.({
+      label: `Mixture of experts · layer ${layer + 1}`,
+      color: COLORS.moe,
+      position: [center.x, center.y + 0.2, center.z],
+    });
+  };
+
   return (
     <group>
       <instancedMesh
@@ -155,12 +167,16 @@ export function Crowns({ chapterId, onSelect }: CrownsProps) {
           const layer = layerFromEvent(event.instanceId);
           if (layer === null) return;
           event.stopPropagation();
-          if (hoveredRef.current !== layer) setHoveredLayer(layer);
           document.body.style.cursor = "pointer";
+          if (hoveredRef.current !== layer) {
+            setHoveredLayer(layer);
+            hoverLabel(layer);
+          }
         }}
         onPointerOut={() => {
           setHoveredLayer(null);
           document.body.style.cursor = "";
+          onHover?.(null);
         }}
       >
         <boxGeometry args={[0.0065, 0.096, 0.024]} />
@@ -180,8 +196,15 @@ export function Crowns({ chapterId, onSelect }: CrownsProps) {
         onPointerMove={() => {
           document.body.style.cursor = "pointer";
         }}
+        onPointerOver={(event) => {
+          const layer = layerFromEvent(event.instanceId);
+          if (layer === null) return;
+          event.stopPropagation();
+          hoverLabel(layer);
+        }}
         onPointerOut={() => {
           document.body.style.cursor = "";
+          onHover?.(null);
         }}
       >
         <torusGeometry args={[0.5, 0.008, 8, 56]} />

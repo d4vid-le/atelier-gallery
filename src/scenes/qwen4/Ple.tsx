@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import {
   COMPONENT_EMPHASIS,
+  DAIS_TOP,
   PLE_CENTER,
   PLE_LAYER,
   PLE_ROTATION,
@@ -12,6 +13,7 @@ import {
   STATION_RADIUS,
   layerY,
   type ChapterId,
+  type QwenHoverHandler,
 } from "./layout";
 import {
   createPleTexture,
@@ -23,6 +25,7 @@ import {
 type PleProps = {
   chapterId: ChapterId;
   onSelect: (chapter: ChapterId) => void;
+  onHover?: QwenHoverHandler;
 };
 
 const SLAB_BASE = new THREE.Color("#0e1614");
@@ -31,7 +34,7 @@ const FRAME_BASE = new THREE.Color("#1c2a25");
 const FRAME_DIM = new THREE.Color("#0e1412");
 const BEAM_TARGET = new THREE.Vector3(-0.1, layerY(PLE_LAYER) + 0.03, STATION_RADIUS + 0.27);
 
-export function PleLibrary({ chapterId, onSelect }: PleProps) {
+export function PleLibrary({ chapterId, onSelect, onHover }: PleProps) {
   const emphasis = COMPONENT_EMPHASIS[chapterId].ple;
   const level = useDampedNumber(emphasis, 4.2);
   const groupRef = useRef<THREE.Group>(null);
@@ -138,9 +141,15 @@ export function PleLibrary({ chapterId, onSelect }: PleProps) {
       onPointerOver={(event) => {
         event.stopPropagation();
         document.body.style.cursor = "pointer";
+        onHover?.({
+          label: "n-gram library · docked at layer 2",
+          color: "#6de3ae",
+          position: [PLE_CENTER.x, PLE_CENTER.y + PLE_SIZE.height / 2 + 0.14, PLE_CENTER.z],
+        });
       }}
       onPointerOut={() => {
         document.body.style.cursor = "";
+        onHover?.(null);
       }}
     >
       <group ref={groupRef}>
@@ -205,7 +214,7 @@ export function PleBeams({ chapterId }: { chapterId: ChapterId }) {
     const yAxis = new THREE.Vector3(0, 1, 0);
     const builtCurves: THREE.QuadraticBezierCurve3[] = [];
     const positions: number[] = [];
-    const grid = 4;
+    const grid = 3;
 
     for (let row = 0; row < grid; row += 1) {
       for (let col = 0; col < grid; col += 1) {
@@ -276,12 +285,12 @@ export function PleBeams({ chapterId }: { chapterId: ChapterId }) {
   useFrame((state) => {
     const time = state.clock.elapsedTime;
     const value = level.current;
-    material.opacity = 0.012 + value * 0.28;
-    pulseMaterial.opacity = 0.03 + value * 0.55;
+    material.opacity = 0.006 + value * 0.1;
+    pulseMaterial.opacity = 0.015 + value * 0.4;
 
     pulseRefs.current.forEach((mesh, index) => {
       if (!mesh) return;
-      const curve = curves[(index * 4 + 3) % curves.length];
+      const curve = curves[(index * 3 + 2) % curves.length];
       const t = (time * 0.3 + index * 0.29) % 1;
       mesh.position.copy(curve.getPoint(t));
       mesh.scale.setScalar(0.55 + value * 0.65);
@@ -302,6 +311,102 @@ export function PleBeams({ chapterId }: { chapterId: ChapterId }) {
           material={pulseMaterial}
         >
           <sphereGeometry args={[0.032, 12, 12]} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+// A quiet inlaid conduit on the plinth surface that ties the n-gram slab to the foot of
+// layer 2's station, so the lookup table reads as wired into the tower rather than adrift.
+export function PleConduit({ chapterId }: { chapterId: ChapterId }) {
+  const emphasis = COMPONENT_EMPHASIS[chapterId].ple;
+  const level = useDampedNumber(emphasis, 4.2);
+  const pulseRefs = useRef<Array<THREE.Mesh | null>>([]);
+
+  const { curve, geometry, material, nodeMaterial, pulseMaterial } = useMemo(() => {
+    const y = DAIS_TOP + 0.006;
+    const path = new THREE.CatmullRomCurve3(
+      [
+        new THREE.Vector3(PLE_CENTER.x + 0.06, y, PLE_CENTER.z - 0.1),
+        new THREE.Vector3(-1.06, y, 2.3),
+        new THREE.Vector3(-0.62, y, 2.16),
+        new THREE.Vector3(-0.16, y, 1.9),
+      ],
+      false,
+      "centripetal",
+      0.5,
+    );
+    return {
+      curve: path,
+      geometry: new THREE.TubeGeometry(path, 44, 0.012, 6, false),
+      material: new THREE.MeshBasicMaterial({
+        color: "#59d6a0",
+        transparent: true,
+        opacity: 0.3,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+      nodeMaterial: new THREE.MeshBasicMaterial({
+        color: "#b9ffe0",
+        transparent: true,
+        opacity: 0.7,
+        toneMapped: false,
+      }),
+      pulseMaterial: new THREE.MeshBasicMaterial({
+        color: "#d6ffec",
+        transparent: true,
+        opacity: 0.5,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+      material.dispose();
+      nodeMaterial.dispose();
+      pulseMaterial.dispose();
+    };
+  }, [geometry, material, nodeMaterial, pulseMaterial]);
+
+  useFrame((state) => {
+    const time = state.clock.elapsedTime;
+    const value = level.current;
+    const eased = smoothstep(value);
+    material.opacity = 0.12 + eased * 0.46;
+    nodeMaterial.opacity = 0.3 + eased * 0.55;
+    pulseMaterial.opacity = 0.12 + value * 0.62;
+    pulseRefs.current.forEach((mesh, index) => {
+      if (!mesh) return;
+      const t = (time * 0.16 + index * 0.5) % 1;
+      mesh.position.copy(curve.getPointAt(t));
+      mesh.position.y += 0.022;
+    });
+  });
+
+  return (
+    <group>
+      <mesh geometry={geometry} material={material} />
+      <mesh position={[PLE_CENTER.x + 0.06, DAIS_TOP + 0.018, PLE_CENTER.z - 0.1]} material={nodeMaterial}>
+        <sphereGeometry args={[0.042, 14, 14]} />
+      </mesh>
+      <mesh position={[-0.16, DAIS_TOP + 0.018, 1.9]} material={nodeMaterial}>
+        <sphereGeometry args={[0.046, 14, 14]} />
+      </mesh>
+      {[0, 1].map((index) => (
+        <mesh
+          key={index}
+          ref={(mesh) => {
+            pulseRefs.current[index] = mesh;
+          }}
+          material={pulseMaterial}
+        >
+          <sphereGeometry args={[0.03, 12, 12]} />
         </mesh>
       ))}
     </group>

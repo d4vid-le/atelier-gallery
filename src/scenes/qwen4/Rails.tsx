@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { Line } from "@react-three/drei";
 import * as THREE from "three";
 import {
+  COLORS,
   COMPONENT_EMPHASIS,
   DAIS_TOP,
   LAYER_COUNT,
@@ -12,12 +13,14 @@ import {
   TOP_HALO_Y,
   stationVector,
   type ChapterId,
+  type QwenHoverHandler,
 } from "./layout";
 import { createRadialTexture, useDampedNumber } from "./helpers";
 
 type RailsProps = {
   chapterId: ChapterId;
   onSelect: (chapter: ChapterId) => void;
+  onHover?: QwenHoverHandler;
 };
 
 const RAIL_TOP = TOP_HALO_Y + 0.03;
@@ -36,7 +39,7 @@ const PULSES = [
   { rail: 3, offset: 0.8 },
 ];
 
-export function Rails({ chapterId, onSelect }: RailsProps) {
+export function Rails({ chapterId, onSelect, onHover }: RailsProps) {
   const emphasis = COMPONENT_EMPHASIS[chapterId];
   const railLevel = useDampedNumber(emphasis.rails, 4.2);
   const signalLevel = useDampedNumber(emphasis.signal, 4.2);
@@ -134,7 +137,7 @@ export function Rails({ chapterId, onSelect }: RailsProps) {
       sprite.scale.setScalar(size * (0.5 + 0.5 * edgeFade));
     });
 
-    signalMaterial.opacity = 0.04 + signalValue * 0.62;
+    signalMaterial.opacity = 0.03 + signalValue * 0.46;
     signalRefs.current.forEach((mesh, index) => {
       if (!mesh) return;
       const t = (time * 0.018 + index * 0.25) % 1;
@@ -190,9 +193,15 @@ export function Rails({ chapterId, onSelect }: RailsProps) {
             onPointerOver={(event) => {
               event.stopPropagation();
               document.body.style.cursor = "pointer";
+              onHover?.({
+                label: "Residual stream · 4 gated rails",
+                color: COLORS.bone,
+                position: [event.point.x, event.point.y, event.point.z],
+              });
             }}
             onPointerOut={() => {
               document.body.style.cursor = "";
+              onHover?.(null);
             }}
           >
             <cylinderGeometry args={[0.16, 0.16, railHeight, 6]} />
@@ -216,7 +225,7 @@ export function Rails({ chapterId, onSelect }: RailsProps) {
         color="#b7b0a4"
         lineWidth={0.7}
         transparent
-        opacity={0.05 + emphasis.signal * 0.11}
+        opacity={0.035 + emphasis.signal * 0.08}
         depthWrite={false}
       />
 

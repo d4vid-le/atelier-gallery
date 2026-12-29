@@ -4,10 +4,12 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import {
+  COLORS,
   COMPONENT_EMPHASIS,
   DAIS_TOP,
   VISION_POS,
   type ChapterId,
+  type QwenHoverHandler,
 } from "./layout";
 import {
   createPatchTexture,
@@ -19,12 +21,13 @@ import {
 type VisionPrismProps = {
   chapterId: ChapterId;
   onSelect: (chapter: ChapterId) => void;
+  onHover?: QwenHoverHandler;
 };
 
 const CORE_BRIGHT = new THREE.Color("#e4fffc");
 const CORE_DIM = new THREE.Color("#1d3335");
 
-export function VisionPrism({ chapterId, onSelect }: VisionPrismProps) {
+export function VisionPrism({ chapterId, onSelect, onHover }: VisionPrismProps) {
   const emphasis = COMPONENT_EMPHASIS[chapterId].vision;
   const level = useDampedNumber(emphasis, 4.2);
   const groupRef = useRef<THREE.Group>(null);
@@ -234,9 +237,15 @@ export function VisionPrism({ chapterId, onSelect }: VisionPrismProps) {
       onPointerOver={(event) => {
         event.stopPropagation();
         document.body.style.cursor = "pointer";
+        onHover?.({
+          label: "Vision encoder · 16×16 patches",
+          color: COLORS.qsa,
+          position: [VISION_POS.x, VISION_POS.y + 1.3, VISION_POS.z + 0.1],
+        });
       }}
       onPointerOut={() => {
         document.body.style.cursor = "";
+        onHover?.(null);
       }}
     >
       <group ref={groupRef}>

@@ -38,7 +38,7 @@ export const exhibits: GalleryExhibit[] = [
     scene: "qwen4",
     tourStops: 8,
     stageNote:
-      "Colour is a key: violet for Gated DeltaNet, cyan for sparse attention and vision, amber for routed experts, bone for the four residual streams, emerald for the lookup table, pink for the speculative drafter. Geometry encodes topology and relative parameter weight, not literal shape.",
+      "Colour is a key: violet for Gated DeltaNet, cyan for sparse attention and vision, amber for routed experts, bone for the four residual streams, emerald for the lookup table, pink for the speculative drafter. Geometry encodes topology and relative parameter weight, not literal shape. The overview's anchored labels name the main mechanisms, and hovering any ring, crown, rail or sidecar names it in place.",
   },
   {
     slug: "deepseek-v41-flash-1214",

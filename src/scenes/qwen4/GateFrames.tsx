@@ -19,10 +19,24 @@ type GateFramesProps = {
 const BARS_PER_LAYER = 4;
 const BEADS_PER_LAYER = 4;
 
+// How much of the gate-frame cage to show per stop. In the overview and the component
+// close-ups the frames stay almost invisible so the tower reads as clean columns; the
+// `turn` and `residual` stops light them to explain the gated four-stream mix.
+const GATE_EMPHASIS: Record<ChapterId, number> = {
+  overview: 0.2,
+  residual: 0.44,
+  turn: 1,
+  gdn: 0.26,
+  qsa: 0.26,
+  moe: 0.18,
+  ple: 0.06,
+  periphery: 0.16,
+};
+
 const GDN_DIM = new THREE.Color("#191824");
-const GDN_LIT = new THREE.Color("#7768e6");
+const GDN_LIT = new THREE.Color("#6f61de");
 const QSA_DIM = new THREE.Color("#112021");
-const QSA_LIT = new THREE.Color("#3fb9b2");
+const QSA_LIT = new THREE.Color("#38aaa3");
 const BEAD_DIM = new THREE.Color("#252420");
 const BEAD_LIT = new THREE.Color("#c9c2b4");
 
@@ -50,10 +64,10 @@ export function GateFrames({ chapterId }: GateFramesProps) {
       const y = layerY(layer);
 
       const barSpecs: Array<{ position: [number, number, number]; scale: [number, number, number] }> = [
-        { position: [0, y, r], scale: [2 * r, 0.008, 0.008] },
-        { position: [0, y, -r], scale: [2 * r, 0.008, 0.008] },
-        { position: [r, y, 0], scale: [0.008, 0.008, 2 * r] },
-        { position: [-r, y, 0], scale: [0.008, 0.008, 2 * r] },
+        { position: [0, y, r], scale: [2 * r, 0.0055, 0.0055] },
+        { position: [0, y, -r], scale: [2 * r, 0.0055, 0.0055] },
+        { position: [r, y, 0], scale: [0.0055, 0.0055, 2 * r] },
+        { position: [-r, y, 0], scale: [0.0055, 0.0055, 2 * r] },
       ];
 
       for (const spec of barSpecs) {
@@ -98,7 +112,8 @@ export function GateFrames({ chapterId }: GateFramesProps) {
     let beadsChanged = false;
 
     for (let layer = 0; layer < LAYER_COUNT; layer += 1) {
-      const target = stationEmphasis(layer, chapterId) * 0.92;
+      const target =
+        stationEmphasis(layer, chapterId) * GATE_EMPHASIS[chapterId] * 0.92;
       const next = THREE.MathUtils.damp(levels.current[layer], target, 4.2, delta);
       levels.current[layer] = next;
 
@@ -143,7 +158,7 @@ export function GateFrames({ chapterId }: GateFramesProps) {
         args={[undefined, undefined, LAYER_COUNT * BEADS_PER_LAYER]}
         frustumCulled={false}
       >
-        <sphereGeometry args={[0.025, 10, 10]} />
+        <sphereGeometry args={[0.022, 10, 10]} />
         <meshBasicMaterial toneMapped={false} />
       </instancedMesh>
     </group>

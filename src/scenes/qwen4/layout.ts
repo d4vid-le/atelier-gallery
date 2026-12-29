@@ -159,12 +159,12 @@ export type CameraView = {
 
 export const CAMERA_VIEWS: Record<ChapterId, CameraView> = {
   overview: {
-    position: [11.2, 8.0, 17.5],
-    target: [0, 4.85, 0],
+    position: [11.8, 15.15, 19.5],
+    target: [0, 5.0, 0],
   },
   residual: {
-    position: [10.2, 7.3, 16.4],
-    target: [0, 4.7, 0],
+    position: [11.3, 8.6, 18.8],
+    target: [0, 4.8, 0],
   },
   turn: {
     position: [3.9, 6.25, 9.1],
@@ -187,10 +187,18 @@ export const CAMERA_VIEWS: Record<ChapterId, CameraView> = {
     target: [-0.55, 0.9, 2.1],
   },
   periphery: {
-    position: [-10.4, 7.7, 17.7],
-    target: [0, 4.85, 0],
+    position: [-12.0, 10.2, 20.4],
+    target: [0, 4.95, 0],
   },
 };
+
+export type QwenHover = {
+  label: string;
+  color: string;
+  position: [number, number, number];
+};
+
+export type QwenHoverHandler = (hover: QwenHover | null) => void;
 
 export type Callout = {
   position: [number, number, number];
@@ -200,6 +208,35 @@ export type Callout = {
 };
 
 export const CALLOUTS: Partial<Record<ChapterId, Callout[]>> = {
+  overview: [
+    {
+      position: [1.96, layerY(16) + 0.12, 0.12],
+      label: "Gated DeltaNet · 3 per turn",
+      color: COLORS.gdn,
+    },
+    {
+      position: [0.18, layerY(27) + 0.22, -1.72],
+      label: "Qwen Sparse Attention · 1 per turn",
+      color: COLORS.qsa,
+    },
+    {
+      position: [-2.02, layerY(20) + 0.1, 0.12],
+      label: "Mixture of experts · after every layer",
+      color: COLORS.moe,
+      align: "left",
+    },
+    {
+      position: [PLE_CENTER.x - 0.52, 1.6, PLE_CENTER.z - 0.16],
+      label: "n-gram table · 20.48B params · layer 2",
+      color: COLORS.ple,
+      align: "left",
+    },
+    {
+      position: [MTP_POS.x + 0.7, MTP_POS.y + 0.34, MTP_POS.z],
+      label: "MTP drafter · optional",
+      color: COLORS.mtp,
+    },
+  ],
   residual: [
     {
       position: [RAIL_RADIUS, 3.35, RAIL_RADIUS],
@@ -245,10 +282,9 @@ export const CALLOUTS: Partial<Record<ChapterId, Callout[]>> = {
   ],
   periphery: [
     {
-      position: [VISION_POS.x, VISION_POS.y + 0.78, VISION_POS.z + 0.1],
+      position: [VISION_POS.x + 0.34, VISION_POS.y + 0.88, VISION_POS.z + 0.05],
       label: "Vision encoder · 16×16 patches",
       color: COLORS.qsa,
-      align: "left",
     },
     {
       position: [MTP_POS.x - 0.12, MTP_POS.y + 0.44, MTP_POS.z],
