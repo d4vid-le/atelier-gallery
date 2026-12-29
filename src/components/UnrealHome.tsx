@@ -21,6 +21,40 @@ export function UnrealHome() {
     return () => window.clearTimeout(timer);
   }, []);
 
+  // Top-level navigation bridge. The Unreal canvas posts
+  //   { type: "atelier-open", url: "<basePath>/architectures/<slug>/" }
+  // to window.parent. Only the embedded gallery frame may trigger it, only on this origin,
+  // and only for an allow-listed architecture URL without dot segments or control characters.
+  // Navigation happens in THIS (top) window, so the URL bar, share link and Back button stay right.
+  useEffect(() => {
+    const architectureBase = withBasePath("/architectures/");
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      if (!frameRef.current || event.source !== frameRef.current.contentWindow) return;
+      const data = event.data;
+      if (!data || data.type !== "atelier-open" || typeof data.url !== "string") return;
+      const raw: string = data.url;
+      if (!raw.startsWith("/") || raw.startsWith("//")) return;
+      if (raw.includes("\\") || raw.includes("..")) return;
+      if (/[\u0000-\u001f\u007f]/.test(raw)) return;
+      let resolved: URL;
+      try {
+        resolved = new URL(raw, window.location.origin);
+      } catch {
+        return;
+      }
+      if (resolved.origin !== window.location.origin) return;
+      if (!resolved.pathname.startsWith(architectureBase)) return;
+      // Allow-list the path below /architectures/ (slugs, slash, hyphen, dot, digits, letters).
+      // Percent-encoded traversal (%2e%2e, %2f, %5c) and other characters are rejected.
+      const rest = resolved.pathname.slice(architectureBase.length);
+      if (!/^[A-Za-z0-9._/-]+$/.test(rest)) return;
+      window.location.assign(resolved.pathname + resolved.search + resolved.hash);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
   const gallerySrc = withBasePath("/gallery/index.html");
 
   return (

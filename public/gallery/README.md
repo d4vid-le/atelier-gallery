@@ -20,17 +20,42 @@ At build time `src/app/page.tsx` checks whether `public/gallery/index.html` exis
 - **No `index.html`** → the root page stays on the catalogue fallback (`CatalogueHome`).
 - **`index.html` present** → the root page renders `<UnrealHome />`: a full-viewport iframe of the Unreal build with the Atelier wordmark and a **Catalogue ↗** link to `/catalogue/`.
 
-The static catalogue is always preserved at `/atelier-gallery/catalogue/` and every exhibit page stays at `/atelier-gallery/architectures/<slug>/`.
+The static catalogue is always preserved at `/atelier-gallery/catalogue/` and every exhibit page stays at `/atelier-gallery/architectures/<slug>/`. The bridge validates the message origin, source frame and an allow-list under `withBasePath("/architectures/")`; see "Painting → exhibit links inside Unreal" below.
 
 ## Painting → exhibit links inside Unreal
 
-Use `unreal_handover/artwork_manifest.json` (in the 3D workspace) for each artwork's:
+`src/components/UnrealHome.tsx` already owns the **top-level navigation bridge**. When the visitor walks up to or clicks a painting, the Unreal canvas posts a message to its parent window:
 
-- `link_url` — absolute, canonical URL (e.g. `https://d4vid-le.github.io/atelier-gallery/architectures/qwen4-35b-a3b/`)
-- `link_relative` — same-origin path for a JS/navigation bridge (`/atelier-gallery/architectures/qwen4-35b-a3b/`)
-- `root_location`, `root_rotation_z_rad`, `hotspot_center`, `hotspot_size`, `proximity_radius_m`
+```js
+// from the Unreal web build / its JS shim (parent = the UnrealHome top window)
+window.parent.postMessage(
+  { type: "atelier-open", url: "/atelier-gallery/architectures/qwen4-35b-a3b/" },
+  window.location.origin,
+);
+```
 
-In a browser/iframe build, opening `link_url` or setting `window.location.href = link_relative` navigates to the exhibit page. If the Unreal web export cannot open external URLs from the canvas, add a small JS bridge in `public/gallery/index.html` that listens for `postMessage({ type: "atelier-open", url })` from the Unreal WebGL build and performs `window.location.assign(url)` (or opens a new tab). The same bridge is the place to hide the Unreal loading screen once the first frame is rendered.
+Use the manifest's `link_relative` for `url` (`/atelier-gallery/architectures/<slug>/` when `NEXT_PUBLIC_BASE_PATH=/atelier-gallery`; `/architectures/<slug>/` when the base path is empty). The top window listens for `message` and validates **all** of:
+
+- `event.origin === window.location.origin`
+- `event.source === frameRef.current.contentWindow` (only the embedded gallery frame)
+- `data.type === "atelier-open"` and `data.url` is a string
+- the URL resolves same-origin and its pathname starts with `withBasePath("/architectures/")`
+- no `..`, backslash or control characters in the raw URL, and the path below `/architectures/` matches `^[A-Za-z0-9._/-]+$` (percent-encoded traversal is rejected)
+
+It then calls `window.location.assign(resolved.pathname + resolved.search + resolved.hash)` in the **top window**, so the address bar, sharing and Back button behave correctly. The exhibit pages open same-tab; pressing Back returns to the gallery. No message handler is needed in `public/gallery/index.html`.
+
+If you instead point `gallerySrc` at a separate Pixel Streaming frontend page, add the same listener (origin/source/allow-list checks, then top-level `window.location.assign`) to that frontend's top page; do not navigate the iframe itself.
+
+Manifest fields per artwork (in `unreal_handover/artwork_manifest.json`):
+
+- `link_url` — absolute canonical URL
+- `link_relative` — same-origin path for the `atelier-open` message
+- `root_location`, `root_rotation_z_rad`, `root_parents_children`
+- `hotspot_center`, `hotspot_size` (`[width, depth, height]` in metres), `hotspot_world_size_xyz_m`
+- `proximity_radius_m` (1.3 m), `proximity_center_height_m` (0.95 m chest height), `proximity_center_drop_m`, `proximity_center_local_cm`
+- `accent_light` — name of the Blender accent light for that painting
+
+In the Blender file the six `ART_<id>_ROOT` empties are real parents of their artwork meshes and hotspot (with `matrix_parent_inverse` preserving baked world geometry), and `link_target` is `_self` (same-tab navigation), matching the bridge.
 
 ## Hosting notes
 
