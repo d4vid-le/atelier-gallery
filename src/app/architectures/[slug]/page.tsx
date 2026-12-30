@@ -63,6 +63,7 @@ export default async function ExhibitPage({ params }: ExhibitPageProps) {
             poster={exhibit.poster ?? "/posters/qwen4-column.jpg"}
             exhibitName={fullName}
             plate={exhibit.plate}
+            slug={exhibit.slug}
             scene={exhibit.scene}
             stageNote={exhibit.stageNote}
           />

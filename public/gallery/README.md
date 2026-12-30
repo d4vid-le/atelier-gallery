@@ -16,7 +16,7 @@ Everything in this folder other than this README is ignored by git (see `.gitign
 | URL | What it is |
 | --- | --- |
 | `/atelier-gallery/` | The museum gate (`src/components/MuseumHandoff.tsx`). As soon as the page can, it hands the visitor to `/gallery/index.html` — a **top-level** navigation, not an iframe. |
-| `/atelier-gallery/gallery/index.html` | The Unreal museum. Aim at a painting and click / press `E`, or walk up to it and hold your look, to open its exhibit. Returning from an exhibit (Back or **← Museum**) resumes the visitor's spot in the museum (kept in `sessionStorage`), so they can walk on to the next plate. |
+| `/atelier-gallery/gallery/index.html` | The Unreal museum. Walk with `W A S D`; **hold the scroll-wheel button (or right / left) and drag** to look around (free cursor, no pointer lock). Aim at a painting and click / press `E`, or stand close, keep looking and stand still, to open its exhibit. `?at=<slug>` lands in front of that plate; Back / **← Museum** (`/?at=<slug>`) and reloads resume the visitor's spot and view (kept in `sessionStorage`). `H` re-shows the controls, `M` mutes. |
 | `/atelier-gallery/architectures/<slug>/` | The six existing exhibits. Each has **← Museum** (back to `/`, which re-enters the museum) and **Catalogue**. Browser Back also returns to the museum. |
 | `/atelier-gallery/catalogue/` | The catalogue of plates (`CatalogueHome`), with links into the museum and every exhibit. |
 

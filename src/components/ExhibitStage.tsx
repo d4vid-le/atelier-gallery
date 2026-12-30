@@ -275,6 +275,7 @@ type ExhibitStageProps = {
   poster: string;
   exhibitName: string;
   plate: string;
+  slug: string;
   scene: SceneId;
   stageNote: string;
 };
@@ -306,6 +307,7 @@ export function ExhibitStage({
   poster,
   exhibitName,
   plate,
+  slug,
   scene,
   stageNote,
 }: ExhibitStageProps) {
@@ -436,7 +438,7 @@ export function ExhibitStage({
             </span>
 
             <nav className="hero-nav" aria-label="Exhibit">
-              <Link href="/" className="hero-nav__link">
+              <Link href={`/?at=${slug}`} className="hero-nav__link">
                 <span aria-hidden="true">←</span> Museum
               </Link>
               <Link href="/catalogue/" className="hero-nav__link">

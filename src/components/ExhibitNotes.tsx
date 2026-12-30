@@ -221,7 +221,7 @@ export function ExhibitNotes({ content }: { content: ExhibitContent }) {
       </section>
 
       <div className="notes__outro">
-        <Link href="/" className="notes__back">
+        <Link href={`/?at=${content.exhibit.slug}`} className="notes__back">
           <span aria-hidden="true">←</span>
           Back to the museum
         </Link>
