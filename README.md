@@ -23,7 +23,9 @@ Nothing is on the easel right now; the next plate will be announced here.
 
 `/` is a small gate (`MuseumHandoff`) that navigates the same tab to `/gallery/index.html` — a Shipping Unreal Engine 5.9 build of the Atelier museum (Blender → Unreal, wasm64 + threads + WebGPU, two cooked mobile renderer tiers, no plugin or streamed rendering). It has to be the **top-level** document: the stage's service worker injects the cross-origin isolation headers (`COOP`/`COEP`) the threaded Wasm build needs, which cannot be done inside an iframe on GitHub Pages.
 
-**Getting around.** `W A S D` (or arrows) walk, the mouse looks around, the centre reticle focuses a painting. Aim at a painting and **click** (or press `E`) to step into its exhibit; or **walk up to it and hold your look** on it for about a second while the gold progress bar fills. Both open the existing `/architectures/<slug>/` page in the same tab. Browser Back returns to the museum; each exhibit also links **← Museum** and **Catalogue**.
+**Getting around.** `W A S D` (or arrows) walk, the mouse looks around (0.10°/count, eased every frame so it glides rather than steps), the centre reticle focuses a painting (white dot → gold ring). Aim at a painting and **click** (or press `E`) to step into its exhibit; or **walk up to it and hold your look** on it for about a second while the gold progress bar fills. Either way the view fades to black through a small "Entering the exhibit" card and opens the existing `/architectures/<slug>/` page in the same tab. **Coming back** — Browser Back, or **← Museum** on the exhibit page — returns to the museum **at the spot where you stood**, still facing the plate you left, so you can turn and walk to the next one (the plate you came from waits for you to look away before its hold-to-enter fires again).
+
+The museum's own UI is glass: frosted in-game cards for the controls card, the painting prompt and the hold-look bar; a glass loading / click-to-play cover (a project override of the UE Wasm page template at `Unreal Project/atelier-gallery/atelier/Build/Wasm/Template/index.html`); and the `/` gate card over the catalogue.
 
 **Hang (two courts, two rooms):**
 

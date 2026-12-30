@@ -16,7 +16,7 @@ Everything in this folder other than this README is ignored by git (see `.gitign
 | URL | What it is |
 | --- | --- |
 | `/atelier-gallery/` | The museum gate (`src/components/MuseumHandoff.tsx`). As soon as the page can, it hands the visitor to `/gallery/index.html` — a **top-level** navigation, not an iframe. |
-| `/atelier-gallery/gallery/index.html` | The Unreal museum. Walking up to a painting, or aiming at one and clicking / pressing `E`, opens its exhibit. |
+| `/atelier-gallery/gallery/index.html` | The Unreal museum. Aim at a painting and click / press `E`, or walk up to it and hold your look, to open its exhibit. Returning from an exhibit (Back or **← Museum**) resumes the visitor's spot in the museum (kept in `sessionStorage`), so they can walk on to the next plate. |
 | `/atelier-gallery/architectures/<slug>/` | The six existing exhibits. Each has **← Museum** (back to `/`, which re-enters the museum) and **Catalogue**. Browser Back also returns to the museum. |
 | `/atelier-gallery/catalogue/` | The catalogue of plates (`CatalogueHome`), with links into the museum and every exhibit. |
 
@@ -32,10 +32,12 @@ UE 5.9 stage solves this itself: `bInjectIsolationHeaders=True` makes its servic
 worker (`sw.js`) inject the isolation headers — but only when the gallery page **is the
 top-level document**. That is why `/` redirects instead of embedding the canvas.
 
-Inside the page, `AAtelierPawn::OpenExhibit` calls
-`window.top.location.assign(link_path)` with the manifest's `/atelier-gallery/architectures/<slug>/`
-path, so exhibit pages open in the same tab and Back returns to the museum (a cached
-restart takes ~3 s).
+Inside the page, `AAtelierArtworkActor::OpenExhibit` fades to black (`AAtelierPlayerController::BeginExhibitTransition`)
+and then `NavigateToExhibit` calls `window.top.location.assign(link_path)` with the manifest's
+`/atelier-gallery/architectures/<slug>/` path, so exhibit pages open in the same tab and Back returns
+to the museum (a cached restart takes ~3 s) at the spot where the visitor stood. The stage's loading /
+click-to-play cover is styled by the project's page-template override
+(`atelier/Build/Wasm/Template/index.html` in the UE project; UAT prefers it over the engine template).
 
 ## Publishing a new museum stage
 
