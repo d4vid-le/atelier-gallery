@@ -154,7 +154,6 @@ export const deepseek41: ExhibitContent = {
   },
   specs: [
     { label: "Model", value: "DeepSeek-V4.1-Flash-1214" },
-    { label: "Maker", value: "DeepSeek-AI" },
     {
       label: "Released",
       value: "14 December 2026",
