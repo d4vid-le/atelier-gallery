@@ -436,8 +436,11 @@ export function ExhibitStage({
             </span>
 
             <nav className="hero-nav" aria-label="Exhibit">
-              <Link href="/#collection" className="hero-nav__link">
-                <span aria-hidden="true">←</span> Collection
+              <Link href="/" className="hero-nav__link">
+                <span aria-hidden="true">←</span> Museum
+              </Link>
+              <Link href="/catalogue/" className="hero-nav__link">
+                Catalogue
               </Link>
               <a href="#exhibit-info" className="hero-nav__link">
                 The notes <span aria-hidden="true">↓</span>
