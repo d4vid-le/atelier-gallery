@@ -1,0 +1,5 @@
+# The Unreal museum stage is unpacked here by the Pages workflow from a GitHub Release
+# asset (see README.md). Only the README lives in git.
+*
+!.gitignore
+!README.md

@@ -6,8 +6,8 @@ export default function NotFound() {
     <>
       <SiteHeader
         links={[
-          { label: "Collection", href: "/#collection" },
-          { label: "Method", href: "/#method" },
+          { label: "Museum", href: "/" },
+          { label: "Catalogue", href: "/catalogue/" },
         ]}
       />
       <main id="main" className="not-found container">
@@ -25,7 +25,7 @@ export default function NotFound() {
         </p>
         <Link href="/" className="not-found__link">
           <span aria-hidden="true">←</span>
-          Return to the collection
+          Return to the museum
         </Link>
       </main>
     </>

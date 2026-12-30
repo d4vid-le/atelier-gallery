@@ -221,12 +221,12 @@ export function ExhibitNotes({ content }: { content: ExhibitContent }) {
       </section>
 
       <div className="notes__outro">
-        <Link href="/#collection" className="notes__back">
+        <Link href="/" className="notes__back">
           <span aria-hidden="true">←</span>
-          Back to the collection
+          Back to the museum
         </Link>
         {nextUp ? (
-          <Link href="/#easel" className="notes__next">
+          <Link href="/catalogue/#easel" className="notes__next">
             <span>Next on the easel</span>
             <strong>{nextUp.name} — in preparation</strong>
           </Link>

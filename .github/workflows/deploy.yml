@@ -30,6 +30,21 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The walkable Unreal museum is a ~217 MB Shipping stage; it lives as a GitHub
+      # Release asset (see public/gallery/README.md) instead of in git.
+      - name: Unpack the Unreal museum stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MUSEUM_STAGE_TAG: museum-stage-v1
+        run: |
+          mkdir -p "$RUNNER_TEMP/museum-stage" public/gallery
+          gh release download "$MUSEUM_STAGE_TAG" \
+            --repo "${{ github.repository }}" \
+            --pattern atelier-museum-stage.zip \
+            --dir "$RUNNER_TEMP/museum-stage"
+          unzip -q "$RUNNER_TEMP/museum-stage/atelier-museum-stage.zip" -d public/gallery
+          test -f public/gallery/index.html
+
       - name: Build static export
         env:
           NEXT_PUBLIC_BASE_PATH: /atelier-gallery
