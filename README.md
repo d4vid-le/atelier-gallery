@@ -17,7 +17,27 @@ On view:
 
 Nothing is on the easel right now; the next plate will be announced here.
 
-> The landing page (`/`) is a temporary catalogue index. The long-term home of the gallery is a walkable gallery environment the user will build separately (Blender → Unreal browser scene); these exhibit pages are designed to be its destinations. See [`HANDOVER.md`](HANDOVER.md) for the full project state and architecture notes.
+> The home page (`/`) is the **walkable museum**: a real-time Unreal Engine 5.9 build (Wasm + WebGPU) that hands off top-level to `/gallery/index.html`. The six exhibit pages are its destinations, and the catalogue stays at [`/catalogue/`](https://d4vid-le.github.io/atelier-gallery/catalogue/). See [The walkable museum](#the-walkable-museum) below and [`HANDOVER.md`](HANDOVER.md) for the full project state and architecture notes.
+
+## The walkable museum
+
+`/` is a small gate (`MuseumHandoff`) that navigates the same tab to `/gallery/index.html` — a Shipping Unreal Engine 5.9 build of the Atelier museum (Blender → Unreal, wasm64 + threads + WebGPU, two cooked mobile renderer tiers, no plugin or streamed rendering). It has to be the **top-level** document: the stage's service worker injects the cross-origin isolation headers (`COOP`/`COEP`) the threaded Wasm build needs, which cannot be done inside an iframe on GitHub Pages.
+
+**Getting around.** `W A S D` (or arrows) walk, the mouse looks around, the centre reticle focuses a painting. Aim at a painting and **click** (or press `E`) to step into its exhibit; or **walk up to it and hold your look** on it for about a second while the gold progress bar fills. Both open the existing `/architectures/<slug>/` page in the same tab. Browser Back returns to the museum; each exhibit also links **← Museum** and **Catalogue**.
+
+**Hang (two courts, two rooms):**
+
+| Room | Work |
+| --- | --- |
+| Main Painting Gallery (purple) | **Qwen 4 35B-A3B** — west bay 03 · **Muse Glimmer 1.5** — east bay 03 |
+| North Salon Cabinet (red) | **GLM-5.4** — north bay 02 |
+| Sculpture Court (large court) | **DeepSeek V4.1 Flash 1214** — grand east niche |
+| West Sculpture Loggia (second court) | **LeWM** — grand west niche · **JEPA** — north side niche 02 |
+| Rotunda and Narthex | empty architecture and light; PlayerStart is in the Narthex facing the Rotunda |
+
+**Not in git.** The Shipping stage is about 217 MB, so it lives as the GitHub Release asset `atelier-museum-stage-v1` (`atelier-museum-stage.zip`). The Pages workflow downloads and unpacks it into `public/gallery/` before `next build`. Without it (fresh clone, `npm run dev`), `/` simply falls back to the catalogue and `/catalogue/`, `/architectures/<slug>/` still work. See [`public/gallery/README.md`](public/gallery/README.md) for the stage contract, local preview and how to publish a new build from the UE project.
+
+**Requirements.** A desktop browser with WebGPU (current Chrome, Edge or Safari 26+) and cross-origin isolation enabled by the gallery's service worker. On other browsers the catalogue holds every plate as a page.
 
 ## Run it
 
@@ -38,7 +58,7 @@ The site builds as a fully static export and can be hosted on any static file ho
 
 ### GitHub Pages
 
-Pushes to `main` deploy automatically through [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) to GitHub Pages (Pages source: GitHub Actions; live at <https://d4vid-le.github.io/atelier-gallery/>).
+Pushes to `main` deploy automatically through [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) to GitHub Pages (Pages source: GitHub Actions; live at <https://d4vid-le.github.io/atelier-gallery/>). The workflow fetches the Unreal museum stage from the GitHub Release tag `museum-stage-v1` (`MUSEUM_STAGE_TAG` in the workflow) with `gh release download`, unzips it into `public/gallery/` and then builds the static export, so `out/gallery/` ships next to `out/catalogue/` and the six exhibit pages.
 
 Because a project site lives under `/<repo>/`, the workflow sets `NEXT_PUBLIC_BASE_PATH=/atelier-gallery` while building. `next.config.ts` passes that to Next's `basePath`, and `src/lib/basePath.ts` (`withBasePath`) prefixes the few raw public-file references that Next does not rewrite itself — poster images and the `/LICENSE.txt` link. To reproduce the Pages build locally:
 
@@ -71,15 +91,20 @@ Leave the variable unset for local development and root-domain hosting.
 ## Structure
 
 ```text
+public/
+  gallery/                           Unreal museum drop zone (stage unpacked by CI; README only in git)
 src/
   app/
-    page.tsx                         placeholder catalogue index (all live plates)
+    page.tsx                         home: MuseumHandoff when a gallery stage exists, else CatalogueHome
+    catalogue/page.tsx               the catalogue index (all live plates)
     architectures/[slug]/page.tsx    exhibit route (static params)
     not-found.tsx
   components/
+    MuseumHandoff.tsx                top-level gate from / to /gallery/index.html
+    CatalogueHome.tsx                catalogue landing (hero, collection, method)
     ExhibitStage.tsx                 full-bleed 3D hero + HUD + tour panel (scene switch)
     ExhibitNotes.tsx                 reading room, formula, charts, specs, sources
-    SiteHeader.tsx / SiteFooter.tsx  shell for the index
+    SiteHeader.tsx / SiteFooter.tsx  shell for the catalogue index
   lib/
     basePath.ts                      NEXT_PUBLIC_BASE_PATH + withBasePath() for raw public files
   content/
@@ -144,7 +169,7 @@ src/
       QuantDock.tsx                  BF16 slab stack → 4-bit crystal
       CameraRig.tsx                  camera flights + OrbitControls
   styles/
-    tokens.css, base.css, gallery.css, stage.css, exhibit.css
+    tokens.css, base.css, gallery.css, museum-handoff.css, stage.css, exhibit.css
 ```
 
 ## Adding another exhibit
