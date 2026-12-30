@@ -26,6 +26,28 @@
   mix-blend-mode: soft-light;
 }
 
+/* Passing through: the gate paints only the dark the stage cover opens on, then navigates. */
+.museum-gate--passing {
+  background: #07080b;
+}
+
+.museum-gate--passing::before {
+  display: none;
+}
+
+.museum-gate__noscript {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.museum-gate__noscript a {
+  color: var(--paper);
+}
+
 .museum-gate__inner {
   position: relative;
   z-index: 1;
