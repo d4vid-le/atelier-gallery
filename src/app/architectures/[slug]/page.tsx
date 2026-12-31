@@ -4,8 +4,10 @@ import type { CSSProperties } from "react";
 import { ExhibitNotes } from "@/components/ExhibitNotes";
 import { ExhibitStage } from "@/components/ExhibitStage";
 import { SiteFooter } from "@/components/SiteFooter";
+import { StolenExhibit } from "@/components/StolenExhibit";
 import { exhibitContent } from "@/content/exhibits";
 import { exhibits, getExhibit } from "@/content/gallery";
+import { getStolenExhibit, stolenExhibits } from "@/content/stolen";
 import { SITE_NAME, absoluteUrl, exhibitOgImage } from "@/lib/site";
 import "@/styles/exhibit.css";
 
@@ -16,11 +18,45 @@ type ExhibitPageProps = {
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return exhibits.map((exhibit) => ({ slug: exhibit.slug }));
+  return [...exhibits, ...stolenExhibits].map((exhibit) => ({ slug: exhibit.slug }));
 }
 
 export async function generateMetadata({ params }: ExhibitPageProps): Promise<Metadata> {
   const { slug } = await params;
+  const stolen = getStolenExhibit(slug);
+
+  if (stolen) {
+    const shareTitle = `${stolen.name} — “${stolen.sculpture}”`;
+    const canonical = absoluteUrl(`/architectures/${stolen.slug}/`);
+    const image = {
+      url: absoluteUrl(stolen.og),
+      width: 1200,
+      height: 630,
+      alt: `${shareTitle} · Atelier Gallery, Plate ${stolen.plate} — ${stolen.statusLabel.toLowerCase()}`,
+      type: "image/jpeg",
+    };
+    return {
+      title: `${shareTitle} — ${stolen.statusLabel} frame`,
+      description: stolen.dek,
+      alternates: { canonical },
+      openGraph: {
+        title: shareTitle,
+        description: stolen.dek,
+        siteName: SITE_NAME,
+        locale: "en_US",
+        type: "article",
+        url: canonical,
+        images: [image],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: shareTitle,
+        description: stolen.dek,
+        images: [image.url],
+      },
+    };
+  }
+
   const exhibit = getExhibit(slug);
 
   if (!exhibit) {
@@ -57,6 +93,12 @@ export async function generateMetadata({ params }: ExhibitPageProps): Promise<Me
 
 export default async function ExhibitPage({ params }: ExhibitPageProps) {
   const { slug } = await params;
+  const stolen = getStolenExhibit(slug);
+
+  if (stolen) {
+    return <StolenExhibit exhibit={stolen} />;
+  }
+
   const content = exhibitContent[slug];
   const exhibit = getExhibit(slug);
 

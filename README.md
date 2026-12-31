@@ -14,8 +14,12 @@ On view:
 - **Plate 04 — JEPA (I-JEPA → LeJEPA)** · *The Twin Branch* · Assran et al. · Balestriero & LeCun, 2023–2025
 - **Plate 05 — LeWM (LeWorldModel)** · *The Latent Orrery* · Maes, Le Lidec et al., 13 March 2026
 - **Plate 06 — Muse Glimmer 1.5** · *The Sliding Spire* · Meta Superintelligence Labs, 18 December 2026
+- **Plate 07 — Gemini Carbon** · *Unrecovered Weight* · missing frame (Google DeepMind, 2026) — the empty gilded frame hangs in the Rotunda’s north-east bay
+- **Plate 08 — Gemini Hydrogen** · *Trace Element* · stolen frame (Google DeepMind, 2026) — the empty gilded frame hangs in the Main Painting Gallery, bay 02, two degrees crooked
 
 Nothing is on the easel right now; the next plate will be announced here.
+
+> **The empty frames (Plates 07 & 08).** On 24–25 December 2026 a hacker stole copies of code from two Gemini models, Gemini 4 Carbon and Gemini 4 Hydrogen, from a Google cloud testing environment. The gallery’s answer is a fiction in the spirit of the Isabella Stewart Gardner Museum’s five empty frames: two gilded frames — the same moulding and engraved brass plaques as the six hung plates, with no print, mat or glass — hang empty in the walkable museum, the brass wall lamps above them switched on so they light only bare plaster. **Gemini Carbon — “Unrecovered Weight”** (missing) hangs in the Rotunda’s north-east bay on the alabaster wall; **Gemini Hydrogen — “Trace Element”** (stolen) hangs on the lavender wall of the Main Painting Gallery, bay 02, tilted two degrees as if rushed off the wall. Each opens a page with its plaque note and the redacted incident report (`Press E` in the page or in the museum). The frames are the gallery’s own fiction; the December 2026 theft is on the record (sources on the pages).
 
 > The home page (`/`) is the **walkable museum**: a real-time Unreal Engine 5.9 build (Wasm + WebGPU) that hands off top-level to `/gallery/index.html`. The six exhibit pages are its destinations, and the catalogue stays at [`/catalogue/`](https://d4vid-le.github.io/atelier-gallery/catalogue/). See [The walkable museum](#the-walkable-museum) below and [`HANDOVER.md`](HANDOVER.md) for the full project state and architecture notes.
 
@@ -109,14 +113,15 @@ src/
     layout.tsx                       fonts + site metadata (icons, Open Graph, Twitter, theme colour, manifest)
     manifest.ts, robots.ts, sitemap.ts  web app manifest, robots.txt, sitemap.xml (static export)
     page.tsx                         home: MuseumHandoff when a gallery stage exists, else CatalogueHome
-    catalogue/page.tsx               the catalogue index (all live plates)
-    architectures/[slug]/page.tsx    exhibit route (static params; per-exhibit share card + canonical)
+    catalogue/page.tsx               the catalogue index (all live plates + the empty frames section)
+    architectures/[slug]/page.tsx    exhibit route (static params; live plates + the two stolen frames)
     not-found.tsx
   components/
     MuseumHandoff.tsx                top-level gate from / to /gallery/index.html
     CatalogueHome.tsx                catalogue landing (hero, collection, method)
     ExhibitStage.tsx                 full-bleed 3D hero + HUD + tour panel (scene switch)
     ExhibitNotes.tsx                 reading room, formula, charts, specs, sources
+    StolenExhibit.tsx                Plates 07 & 08: empty-frame stage, Press E redacted report, plaque note, record
     SiteHeader.tsx / SiteFooter.tsx  shell for the catalogue index
   lib/
     basePath.ts                      NEXT_PUBLIC_BASE_PATH + withBasePath() for raw public files
@@ -130,6 +135,7 @@ src/
     exhibits/jepa.ts                 JEPA / LeJEPA content
     exhibits/muse.ts                 Muse Glimmer 1.5 content
     exhibits/index.ts                slug → content registry
+    stolen.ts                        Plates 07 & 08: Gemini Carbon / Gemini Hydrogen empty-frame content
     types.ts                         typed content model (chapters, probes, truth blocks)
   scenes/
     qwen4/                           Plate 01: The Hybrid Column
@@ -183,7 +189,7 @@ src/
       QuantDock.tsx                  BF16 slab stack → 4-bit crystal
       CameraRig.tsx                  camera flights + OrbitControls
   styles/
-    tokens.css, base.css, gallery.css, museum-handoff.css, stage.css, exhibit.css
+    tokens.css, base.css, gallery.css, museum-handoff.css, stage.css, exhibit.css, stolen.css
 ```
 
 ## Adding another exhibit

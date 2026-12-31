@@ -3,12 +3,15 @@ import type { CSSProperties } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { exhibits, forthcoming } from "@/content/gallery";
+import { stolenExhibits } from "@/content/stolen";
 import { withBasePath } from "@/lib/basePath";
 import "@/styles/gallery.css";
+import "@/styles/stolen.css";
 
 const baseHeaderLinks = [
   { label: "Museum", href: "/" },
   { label: "Collection", href: "/catalogue/#collection" },
+  { label: "Empty frames", href: "/catalogue/#missing" },
   { label: "On the easel", href: "/catalogue/#easel" },
   { label: "Method", href: "/catalogue/#method" },
 ];
@@ -34,8 +37,11 @@ const methodSteps = [
 export function CatalogueHome() {
   const liveCount = exhibits.length;
   const forthcomingCount = forthcoming.length;
+  const stolenCount = stolenExhibits.length;
   const headerLinks = baseHeaderLinks.filter(
-    (link) => link.href !== "/catalogue/#easel" || forthcomingCount > 0,
+    (link) =>
+      (link.href !== "/catalogue/#easel" || forthcomingCount > 0) &&
+      (link.href !== "/catalogue/#missing" || stolenCount > 0),
   );
 
   return (
@@ -113,6 +119,7 @@ export function CatalogueHome() {
               </p>
               <p className="section-head__aside">
                 {String(liveCount).padStart(2, "0")} on view
+                {stolenCount > 0 ? ` · ${String(stolenCount).padStart(2, "0")} frames empty` : ""}
                 {forthcomingCount > 0
                   ? ` · ${String(forthcomingCount).padStart(2, "0")} in preparation`
                   : ""}
@@ -217,6 +224,127 @@ export function CatalogueHome() {
                 </div>
               </article>
             ))}
+
+            {stolenCount > 0 ? (
+              <>
+                <div id="missing" className="collection-divider">
+                  <h2 className="collection-divider__title">
+                    Empty <em>frames.</em>
+                  </h2>
+                  <p className="collection-divider__note">
+                    Plates 07 &amp; 08 · the Rotunda and the Main Painting Gallery · missing since 24–25 December 2026
+                  </p>
+                </div>
+
+                {stolenExhibits.map((exhibit) => (
+                  <article
+                    className="plate-card plate-card--stolen"
+                    key={exhibit.slug}
+                    style={
+                      {
+                        "--plate-accent": exhibit.accent,
+                        "--plate-soft": exhibit.accentSoft,
+                      } as CSSProperties
+                    }
+                  >
+                    <div className="plate-card__visual">
+                      <div className="plate-card__visual-top">
+                        <span className="plate-tag">Plate {exhibit.plate}</span>
+                        <span className="plate-status">
+                          <span className="status-dot" aria-hidden="true" />
+                          {exhibit.statusLabel} frame · {exhibit.reported}
+                        </span>
+                      </div>
+
+                      <Link
+                        href={`/architectures/${exhibit.slug}/`}
+                        className="plate-card__image-link"
+                        aria-label={`Read the plaque note for ${exhibit.name}`}
+                        tabIndex={-1}
+                        prefetch={false}
+                      >
+                        <img
+                          src={withBasePath(exhibit.poster)}
+                          alt={`The empty gilded frame of ${exhibit.name}, “${exhibit.sculpture}”, on the lavender wall under a lit brass picture lamp.`}
+                          className="plate-card__image"
+                          width={1000}
+                          height={1250}
+                        />
+                        <span className="plate-card__glow" aria-hidden="true" />
+                      </Link>
+
+                      <div className="plate-card__visual-bottom">
+                        <span className="plate-card__caption">“{exhibit.sculpture}”</span>
+                        <span className="plate-card__scale">
+                          Fig. {exhibit.plate} — empty frame
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="plate-card__body">
+                      <div className="plate-card__meta">
+                        <span>{exhibit.maker}</span>
+                        <span>{exhibit.year}</span>
+                      </div>
+
+                      <h3 className="plate-card__title">
+                        <Link
+                          href={`/architectures/${exhibit.slug}/`}
+                          prefetch={false}
+                          aria-label={`${exhibit.name} — “${exhibit.sculpture}”`}
+                        >
+                          {exhibit.name}
+                          <span className="plate-card__suffix">{exhibit.sculpture}</span>
+                        </Link>
+                      </h3>
+
+                      <p className="plate-card__family">
+                        {exhibit.room} — {exhibit.medium}
+                      </p>
+
+                      <p className="plate-card__dek">{exhibit.dek}</p>
+
+                      <p className="plate-card__note">
+                        {exhibit.incident} — the rest of this entry is redacted.
+                      </p>
+
+                      <dl className="plate-card__stats">
+                        <div className="plate-card__stat">
+                          <dt>Status</dt>
+                          <dd>{exhibit.statusLabel}</dd>
+                        </div>
+                        <div className="plate-card__stat">
+                          <dt>Incident</dt>
+                          <dd>{exhibit.incident.replace("INCIDENT ", "")}</dd>
+                        </div>
+                        <div className="plate-card__stat">
+                          <dt>Reported</dt>
+                          <dd>29 Dec 2026</dd>
+                        </div>
+                        <div className="plate-card__stat">
+                          <dt>Frame</dt>
+                          <dd>{exhibit.tilted ? "2° off true" : "Left lit"}</dd>
+                        </div>
+                      </dl>
+
+                      <Link
+                        href={`/architectures/${exhibit.slug}/`}
+                        className="button-line"
+                        prefetch={false}
+                      >
+                        <span className="button-line__label">Read the plaque note</span>
+                        <span className="button-line__meta">
+                          Empty frame · Press E for the redacted report
+                        </span>
+                        <span className="button-line__arrow" aria-hidden="true">
+                          →
+                        </span>
+                      </Link>
+                    </div>
+                  </article>
+                ))}
+              </>
+            ) : null}
           </div>
         </section>
 

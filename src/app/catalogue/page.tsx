@@ -4,7 +4,7 @@ import { SITE_NAME, SITE_OG_IMAGE, absoluteUrl } from "@/lib/site";
 
 const title = "Catalogue — Atelier Gallery";
 const description =
-  "Every plate on view at Atelier Gallery — Qwen 4, DeepSeek V4.1 Flash, GLM-5.4, JEPA, LeWM and Muse Glimmer 1.5.";
+  "Every plate on view at Atelier Gallery — Qwen 4, DeepSeek V4.1 Flash, GLM-5.4, JEPA, LeWM and Muse Glimmer 1.5 — plus the two empty frames left by the December theft: Gemini Carbon and Gemini Hydrogen.";
 
 export const metadata: Metadata = {
   title: "Catalogue",
