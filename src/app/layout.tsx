@@ -1,6 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { withBasePath } from "@/lib/basePath";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_OG_IMAGE,
+  SITE_TITLE,
+  metadataBase,
+} from "@/lib/site";
 import "@/styles/tokens.css";
 import "@/styles/base.css";
 
@@ -25,18 +33,63 @@ const mono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase,
   title: {
-    default: "Atelier Gallery — Machine architectures, made visible",
+    default: SITE_TITLE,
     template: "%s — Atelier Gallery",
   },
-  description:
-    "A growing museum of machine architectures, rebuilt as three-dimensional objects you can turn over, open, and read. Plate 01: Qwen 4.",
-  applicationName: "Atelier Gallery",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  category: "art",
+  keywords: [
+    "Atelier Gallery",
+    "machine architectures",
+    "AI models",
+    "Qwen 4",
+    "DeepSeek V4.1",
+    "GLM-5.4",
+    "JEPA",
+    "LeWM",
+    "Muse Glimmer",
+    "walkable museum",
+  ],
+  formatDetection: {
+    telephone: false,
+    email: false,
+    address: false,
+  },
+  appleWebApp: {
+    capable: true,
+    title: SITE_NAME,
+    statusBarStyle: "black-translucent",
+  },
+  // Icons live in public/ and are listed explicitly so every URL carries the base path
+  // (file-convention favicons lose their special-case handling under a basePath in this Next build).
+  icons: {
+    icon: [
+      { url: withBasePath("/favicon.ico"), sizes: "any" },
+      { url: withBasePath("/icon.svg"), type: "image/svg+xml", sizes: "any" },
+      { url: withBasePath("/icon-192.png"), type: "image/png", sizes: "192x192" },
+      { url: withBasePath("/icon-512.png"), type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: withBasePath("/apple-touch-icon.png"), sizes: "180x180", type: "image/png" }],
+  },
   openGraph: {
-    title: "Atelier Gallery — Machine architectures, made visible",
-    description:
-      "A growing museum of machine architectures, rebuilt as three-dimensional objects you can turn over, open, and read.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    siteName: SITE_NAME,
+    locale: "en_US",
     type: "website",
+    images: [SITE_OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [SITE_OG_IMAGE.url],
   },
 };
 

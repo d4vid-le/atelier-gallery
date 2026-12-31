@@ -1,7 +1,7 @@
 # `public/gallery/` — Unreal museum drop zone
 
 The walkable Unreal Engine 5.9 museum (Wasm + WebGPU) is **not committed** to git — its
-Shipping stage is ~217 MB. Instead it ships as a GitHub Release asset and the Pages
+Shipping stage is ~228 MB. Instead it ships as a GitHub Release asset and the Pages
 workflow unpacks it here before `next build`, so the export lands at
 `out/gallery/index.html` and the live URL is:
 

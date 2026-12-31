@@ -6,6 +6,7 @@ import { ExhibitStage } from "@/components/ExhibitStage";
 import { SiteFooter } from "@/components/SiteFooter";
 import { exhibitContent } from "@/content/exhibits";
 import { exhibits, getExhibit } from "@/content/gallery";
+import { SITE_NAME, absoluteUrl, exhibitOgImage } from "@/lib/site";
 import "@/styles/exhibit.css";
 
 type ExhibitPageProps = {
@@ -26,9 +27,31 @@ export async function generateMetadata({ params }: ExhibitPageProps): Promise<Me
     return { title: "Exhibit not found" };
   }
 
+  const fullName = `${exhibit.name}${exhibit.suffix ? ` ${exhibit.suffix}` : ""}`;
+  const title = `${fullName} — ${exhibit.familyShort}`;
+  const shareTitle = `${fullName} — ${exhibit.sculpture}`;
+  const canonical = absoluteUrl(`/architectures/${exhibit.slug}/`);
+  const image = exhibitOgImage(exhibit.slug, `${shareTitle} · Atelier Gallery, Plate ${exhibit.plate}`);
+
   return {
-    title: `${exhibit.name}${exhibit.suffix ? ` ${exhibit.suffix}` : ""} — ${exhibit.familyShort}`,
+    title,
     description: exhibit.dek,
+    alternates: { canonical },
+    openGraph: {
+      title: shareTitle,
+      description: exhibit.dek,
+      siteName: SITE_NAME,
+      locale: "en_US",
+      type: "article",
+      url: canonical,
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: shareTitle,
+      description: exhibit.dek,
+      images: [image.url],
+    },
   };
 }
 

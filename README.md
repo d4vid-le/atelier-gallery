@@ -37,9 +37,15 @@ The museum's own UI is glass: frosted in-game cards for the controls card, the w
 | West Sculpture Loggia (second court) | **LeWM** — grand west niche · **JEPA** — north side niche 02 |
 | Rotunda and Narthex | empty architecture and light; PlayerStart is in the Narthex facing the Rotunda |
 
-**Not in git.** The Shipping stage is about 217 MB, so it lives as the GitHub Release asset `atelier-museum-stage-v1` (`atelier-museum-stage.zip`). The Pages workflow downloads and unpacks it into `public/gallery/` before `next build`. Without it (fresh clone, `npm run dev`), `/` simply falls back to the catalogue and `/catalogue/`, `/architectures/<slug>/` still work. See [`public/gallery/README.md`](public/gallery/README.md) for the stage contract, local preview and how to publish a new build from the UE project.
+**Not in git.** The Shipping stage is about 228 MB, so it lives as the GitHub Release asset `atelier-museum-stage-v1` (`atelier-museum-stage.zip`). The Pages workflow downloads and unpacks it into `public/gallery/` before `next build`. Without it (fresh clone, `npm run dev`), `/` simply falls back to the catalogue and `/catalogue/`, `/architectures/<slug>/` still work. See [`public/gallery/README.md`](public/gallery/README.md) for the stage contract, local preview and how to publish a new build from the UE project.
 
 **Requirements.** A desktop browser with WebGPU (current Chrome, Edge or Safari 26+) and cross-origin isolation enabled by the gallery's service worker. On other browsers the catalogue holds every plate as a page.
+
+## Brand, icons & share cards
+
+- **Mark:** ink tile, bone chevron "A", lilac dot (`#a79bff`). Shipped as `public/favicon.ico` (16/32/48 px, with a bolder cut for the two smallest sizes), `public/icon.svg`, `public/icon-192.png`, `public/icon-512.png`, `public/icon-maskable-512.png` and the iOS touch icon `public/apple-touch-icon.png`. The walkable museum stage (`/gallery/`) carries the same favicon, SVG icon and 192 px icon from its own page template, so the browser tab stays branded while you walk.
+- **Share cards (1200×630 JPEG):** `public/og/atelier-gallery.jpg` for the home page, catalogue and fallback; `public/og/exhibit-<slug>.jpg` per plate (poster, plate number, sculpture, lineage note, exhibit accent) wired into each exhibit's Open Graph and Twitter metadata with `summary_large_image`.
+- **Metadata routes:** `src/app/manifest.ts` (standalone web app manifest with maskable icon and a Catalogue shortcut), `robots.ts`, `sitemap.ts`, and per-page canonical URLs. Every URL is built from `NEXT_PUBLIC_BASE_PATH`; the origin defaults to `https://d4vid-le.github.io` and can be overridden with `NEXT_PUBLIC_SITE_URL` (`src/lib/site.ts`).
 
 ## Run it
 
@@ -95,11 +101,16 @@ Leave the variable unset for local development and root-domain hosting.
 ```text
 public/
   gallery/                           Unreal museum drop zone (stage unpacked by CI; README only in git)
+  favicon.ico, icon.svg, icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png
+                                     brand icon set (ink tile, bone chevron A, lilac dot)
+  og/                                share cards (1200×630): atelier-gallery.jpg + exhibit-<slug>.jpg per plate
 src/
   app/
+    layout.tsx                       fonts + site metadata (icons, Open Graph, Twitter, theme colour, manifest)
+    manifest.ts, robots.ts, sitemap.ts  web app manifest, robots.txt, sitemap.xml (static export)
     page.tsx                         home: MuseumHandoff when a gallery stage exists, else CatalogueHome
     catalogue/page.tsx               the catalogue index (all live plates)
-    architectures/[slug]/page.tsx    exhibit route (static params)
+    architectures/[slug]/page.tsx    exhibit route (static params; per-exhibit share card + canonical)
     not-found.tsx
   components/
     MuseumHandoff.tsx                top-level gate from / to /gallery/index.html
@@ -109,6 +120,7 @@ src/
     SiteHeader.tsx / SiteFooter.tsx  shell for the catalogue index
   lib/
     basePath.ts                      NEXT_PUBLIC_BASE_PATH + withBasePath() for raw public files
+    site.ts                          canonical origin, absolute URLs, share-image helpers
   content/
     gallery.ts                       live exhibits + forthcoming shelf
     exhibits/qwen4.ts                Qwen 4 content
